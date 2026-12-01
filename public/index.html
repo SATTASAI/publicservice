@@ -139,7 +139,7 @@ set();setInterval(set,60000);document.addEventListener("visibilitychange",set);}
       <div id="presetSec" hidden>
         <h3 class="sec">ข้อพฤติกรรมที่ตัดคะแนน <small>(ผู้ดูแลระบบ)</small></h3>
         <div class="group" id="presetList"></div>
-        <div class="group"><div class="item"><span class="hours"><input id="pCat" list="pCatList" maxlength="40" placeholder="หมวด" aria-label="หมวด"><datalist id="pCatList"></datalist> <input id="pReason" maxlength="100" placeholder="ข้อพฤติกรรมใหม่ / ชื่อเดิมเพื่อแก้คะแนน" aria-label="ข้อพฤติกรรม"> −<input type="number" id="pPoints" min="1" max="100" value="5" inputmode="numeric" aria-label="คะแนนที่ตัด"></span><button class="btn primary" id="pAdd">เพิ่ม</button></div></div>
+        <div class="group"><div class="item"><span class="hours"><input id="pCat" list="pCatList" maxlength="40" placeholder="หมวด" aria-label="หมวด"><datalist id="pCatList"></datalist> <input id="pReason" maxlength="100" placeholder="ข้อพฤติกรรมใหม่" aria-label="ข้อพฤติกรรม"> −<input type="number" id="pPoints" min="1" max="100" value="5" inputmode="numeric" aria-label="คะแนนที่ตัด"></span><button class="btn primary" id="pAdd">เพิ่ม</button></div></div>
       </div>
       <div id="meritSec" hidden>
         <h3 class="sec">คะแนนความดีแต่ละประเภท <small>(เมื่อฝ่ายปกครองอนุมัติ)</small></h3>
@@ -206,6 +206,21 @@ set();setInterval(set,60000);document.addEventListener("visibilitychange",set);}
   <div class="pk-sel" id="pkSel"></div>
   <div class="pk-list" id="pkList"></div>
   <div class="sheet-act"><button type="button" class="btn ghost lg" id="pkCancel">ยกเลิก</button><button type="button" class="btn danger lg" id="pkOk" disabled>ต่อไป</button></div>
+</dialog>
+
+<!-- แก้ไขข้อพฤติกรรม (ผู้ดูแลระบบ) -->
+<dialog id="peDlg" class="sheet">
+  <div class="grab"></div>
+  <h2>แก้ไขข้อพฤติกรรม</h2>
+  <label class="field">ชื่อข้อพฤติกรรม<input id="peReason" maxlength="100" required></label>
+  <label class="field">หมวด<input id="peCat" list="pCatList" maxlength="40" placeholder="อื่น ๆ"></label>
+  <div class="field">คะแนนที่ตัด
+    <div class="stepper"><button type="button" class="btn ghost" data-pe="-1">−</button><input type="number" id="pePoints" min="1" max="100" inputmode="numeric"><button type="button" class="btn ghost" data-pe="1">+</button></div>
+  </div>
+  <p class="muted" id="peZone"></p>
+  <p class="note">แก้ชื่อข้อ: ประวัติที่บันทึกไปแล้วยังใช้ชื่อเดิม และการนับตักเตือน/วันละครั้งของชื่อใหม่เริ่มนับใหม่</p>
+  <p class="err" id="peErr" hidden></p>
+  <div class="sheet-act"><button type="button" class="btn ghost lg" id="peCancel">ยกเลิก</button><button type="button" class="btn primary lg" id="peOk">บันทึก</button></div>
 </dialog>
 
 <!-- ประวัตินักเรียน -->
