@@ -600,7 +600,7 @@ function paintPresets() {
   if (!edit) return;
   const list = S.me.presets_deduct, cats = [...new Set(list.map((x) => x.cat || "อื่น ๆ"))];
   $("presetList").innerHTML = cats.map((c) => `<div class="item grp">${esc(c)}</div>` + list.map((x, i) => [x, i]).filter(([x]) => (x.cat || "อื่น ๆ") === c)
-    .map(([x, i]) => `<div class="item"><span class="who"><b>${esc(x.reason)}</b><small>−${x.points} ${zoneTag(x.points)}</small></span><button class="btn ghost" data-del="${i}">ลบ</button></div>`).join("")).join("") || `<div class="item muted">ยังไม่มีข้อพฤติกรรม</div>`;
+    .map(([x, i]) => `<div class="item"><span class="who"><b>${esc(x.reason)}</b><small>−${x.points} ${zoneTag(x.points)}</small></span><span class="pe-act"><button class="btn ghost" data-edit="${i}">แก้ไข</button><button class="btn ghost" data-del="${i}">ลบ</button></span></div>`).join("")).join("") || `<div class="item muted">ยังไม่มีข้อพฤติกรรม</div>`;
   $("pCatList").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
 }
 async function savePresets(list) {
@@ -608,15 +608,44 @@ async function savePresets(list) {
   catch (e) { toast(e.message); return false; }
 }
 $("presetList").onclick = (e) => {
+  const ed = e.target.closest("[data-edit]"); if (ed) return openPresetEdit(Number(ed.dataset.edit));
   const b = e.target.closest("[data-del]"); if (!b) return;
   const x = S.me.presets_deduct[Number(b.dataset.del)];
   if (!confirm(`ลบ "${x.reason}"?`)) return;
   savePresets(S.me.presets_deduct.filter((_, i) => i !== Number(b.dataset.del)));
 };
+// แก้ไขข้อพฤติกรรม: ชื่อข้อ คะแนน หมวด (ประวัติเดิมคงชื่อเก่า — ไม่แก้ข้อมูลที่บันทึกแล้ว)
+let peIdx = -1;
+function openPresetEdit(i) {
+  const x = S.me.presets_deduct[i]; if (!x) return;
+  peIdx = i;
+  $("peReason").value = x.reason; $("peCat").value = x.cat || "อื่น ๆ"; $("pePoints").value = x.points;
+  $("peErr").hidden = true; paintPeZone();
+  $("peDlg").showModal();
+  document.activeElement?.blur?.();
+}
+function paintPeZone() { const n = Number($("pePoints").value); $("peZone").innerHTML = n >= 1 ? `โซน ${zoneTag(n)}` : ""; }
+$("pePoints").oninput = paintPeZone;
+$("peDlg").querySelectorAll("[data-pe]").forEach((b) => (b.onclick = () => { $("pePoints").value = Math.min(100, Math.max(1, (Number($("pePoints").value) || 0) + Number(b.dataset.pe))); paintPeZone(); }));
+$("peCancel").onclick = () => $("peDlg").close();
+$("peOk").onclick = async () => {
+  const reason = $("peReason").value.trim(), points = Number($("pePoints").value), cat = $("peCat").value.trim() || "อื่น ๆ";
+  const bad = (m) => { $("peErr").textContent = m; $("peErr").hidden = false; };
+  if (!reason) return bad("ระบุชื่อข้อพฤติกรรม");
+  if (!Number.isInteger(points) || points < 1 || points > 100) return bad("คะแนนต้องเป็นจำนวนเต็ม 1–100");
+  const cur = S.me.presets_deduct;
+  if (cur.some((x, j) => j !== peIdx && x.reason === reason)) return bad("มีข้อพฤติกรรมชื่อนี้แล้ว");
+  $("peOk").disabled = true;
+  const ok = await savePresets(cur.map((x, j) => (j === peIdx ? { reason, points, cat } : x)));
+  $("peOk").disabled = false;
+  if (ok) $("peDlg").close();
+};
 $("pAdd").onclick = async () => {
   const reason = $("pReason").value.trim(), points = Number($("pPoints").value), cat = $("pCat").value.trim() || "อื่น ๆ";
   if (!reason) return toast("ระบุข้อพฤติกรรม");
-  const cur = S.me.presets_deduct, list = cur.some((x) => x.reason === reason) ? cur.map((x) => (x.reason === reason ? { reason, points, cat } : x)) : cur.concat({ reason, points, cat });
+  const cur = S.me.presets_deduct;
+  if (cur.some((x) => x.reason === reason)) return toast("มีข้อนี้แล้ว — กด แก้ไข ที่ข้อนั้นเพื่อเปลี่ยน");
+  const list = cur.concat({ reason, points, cat });
   if (await savePresets(list)) { $("pReason").value = ""; $("pPoints").value = "5"; }
 };
 $("zoneSave").onclick = async () => {

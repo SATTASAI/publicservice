@@ -407,3 +407,7 @@ dialog.sheet h2, .hist-head { touch-action: none; }
 .pk-row .tx { flex: 1; min-width: 0; } .pk-row .tx b { display: block; font-weight: 600; } .pk-row .tx small { color: var(--muted); font-size: .78rem; }
 .pk-row:disabled { opacity: .5; cursor: not-allowed; }
 .pk-hint { padding: .8rem .2rem; }
+/* ตั้งค่า: แก้ไข/ลบข้อพฤติกรรม */
+.pe-act { display: flex; gap: .35rem; flex: none; }
+#peDlg .note { color: var(--muted); font-size: .8rem; margin: .4rem 0; }
+#peZone { margin: .2rem 0; }
