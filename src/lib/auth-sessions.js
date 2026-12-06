@@ -184,12 +184,12 @@ export const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'self'",
+  // portal (system) เปิดระบบนี้เต็มจอในแอปบน iPhone ได้ · ที่อื่นฝังไม่ได้
+  "frame-ancestors 'self' https://system.banpadengschool.ac.th",
 ].join('; ');
 export const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };

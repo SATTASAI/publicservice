@@ -61,6 +61,8 @@ teaching-media, evaluatesystem และ school-cooperative ความผิ�
 - สิทธิ์: ครูประจำชั้นเห็นเฉพาะห้องตน · ครูฝ่ายปกครอง = ฝ่ายบริหารทั่วไป (`general`) + `ps_staff_roles` + superadmin/executive
 - การตั้งค่าใน `ps_settings` แก้ได้เฉพาะผู้ดูแลระบบ/ผู้บริหาร
 
+- ฝังหน้าเว็บได้เฉพาะตัวเองและ portal (`frame-ancestors 'self' https://system.banpadengschool.ac.th`) เพื่อให้แอป portal บน iPhone เปิดระบบเต็มจอในแอป (คำสั่งผู้ใช้ 6 ธ.ค. 2569)
+
 ## ข้อตกลงการเขียนโค้ด
 
 - เวลาและวันที่อิงเวลาไทย `Asia/Bangkok` (UTC+7) ทุกจุด ทั้งการคำนวณวัน ตัดรอบ และ cron; แสดงปีเป็น พ.ศ. แต่เก็บเป็น ISO/ค.ศ.
