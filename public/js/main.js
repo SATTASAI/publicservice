@@ -40,6 +40,11 @@ const roleLabel = (u) => u.is_admin ? "ผู้ดูแลระบบ/ผู�
 // ---------- เริ่มต้น ----------
 async function boot() {
   try { S.me = await api("/api/me"); } catch (e) { return showLogin(e.status === 401 ? "" : e.message); }
+  try {
+    sessionStorage.removeItem("ssoTried");
+    const n = sessionStorage.getItem("ssoNext");
+    if (n) { sessionStorage.removeItem("ssoNext"); if (!location.search && /^\?tab=(refer|merit)$/.test(n)) { location.replace(location.pathname + n); return; } }
+  } catch { /* */ }
   $("login").hidden = true; $("app").hidden = false;
   S.year = S.me.year.id; S.term = S.me.term;
   const u = S.me.user;
@@ -54,7 +59,10 @@ async function boot() {
   if (qt === "refer" || qt === "merit") { S.refKind = qt === "merit" ? "merit" : "deduct"; S.refSt = "pending"; history.replaceState(null, "", location.pathname); go("refer"); }
   else go(u.is_discipline ? "overview" : "room");
 }
+const SYSTEM_SSO = "https://system.banpadengschool.ac.th/api/publicservice-sso";
 function showLogin(msg) {
+  // ล็อกอินครั้งเดียว: ครั้งแรกในแท็บนี้ให้ไปเช็ก session ของ system ก่อน (ล็อกอิน system อยู่ = เข้าได้ทันที)
+  if (!msg) { try { if (!sessionStorage.getItem("ssoTried")) { sessionStorage.setItem("ssoTried", "1"); if (location.search) sessionStorage.setItem("ssoNext", location.search); location.replace(SYSTEM_SSO); return; } } catch { /* */ } }
   $("app").hidden = true; $("login").hidden = false;
   if (msg) { $("lerr").textContent = msg; $("lerr").hidden = false; }
 }
@@ -67,7 +75,7 @@ $("lf").addEventListener("submit", async (e) => {
   } catch (ex) { $("lerr").textContent = ex.message; $("lerr").hidden = false; window.SchoolTurnstile?.reset(); }
   $("lgo").disabled = false;
 });
-$("logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); location.reload(); };
+$("logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); try { sessionStorage.setItem("ssoTried", "1"); } catch { /* */ } location.reload(); };
 
 // ---------- นำทาง ----------
 document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
