@@ -1,5 +1,6 @@
 import { AUTH_COOKIE_NAME, verifyJWT } from "./crypto.js";
 import { sessionIsActive } from "./auth-sessions.js";
+import { portalSessionActive } from "./portal-session.js";
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -50,6 +51,8 @@ export async function currentUser(request, env) {
   if (!user || user.status !== "active" || !user.role) return null;
   if (user.session_version != null && Number(payload.sv || 1) !== Number(user.session_version)) return null;
   if (!await sessionIsActive(env, payload)) return null;
+  // session เดียวกับ portal: ออกจากระบบที่ portal = ออกที่นี่ด้วย (token ที่ไม่ได้มาจาก portal ใช้ไม่ได้)
+  if (!await portalSessionActive(env.DB, payload.psid, payload.sub)) return null;
   Object.defineProperty(user, "session_id", { value: payload.sid || null, enumerable: false });
   user.is_admin = ADMIN_ROLES.includes(user.role);
   user.is_superadmin = user.role === "superadmin";

@@ -27,16 +27,12 @@ set();setInterval(set,60000);document.addEventListener("visibilitychange",set);}
     <h1>คะแนนพฤติกรรม</h1>
     <p>กิจกรรมเพื่อสังคมและสาธารณประโยชน์<br>โรงเรียนบ้านป่าเด็ง</p>
   </div>
-  <form id="lf" class="auth-card">
+  <div id="lcard" class="auth-card">
     <h2>เข้าสู่ระบบ</h2>
-    <p class="muted">ใช้อีเมลและรหัสผ่านเดียวกับระบบบริหารโรงเรียน</p>
+    <p class="muted">เข้าสู่ระบบที่ portal โรงเรียน (system.banpadengschool.ac.th) ครั้งเดียว ใช้ได้ทุกระบบ</p>
     <div class="err" id="lerr" hidden></div>
-    <label class="field">อีเมล<input type="email" name="email" required autocomplete="email"></label>
-    <label class="field">รหัสผ่าน<input type="password" name="password" required autocomplete="current-password"></label>
-    <div data-turnstile></div>
-    <button class="btn primary block lg" id="lgo">เข้าสู่ระบบ</button>
-    <a class="btn block" href="https://system.banpadengschool.ac.th/api/publicservice-sso" style="margin-top:10px;text-align:center;text-decoration:none">เข้าผ่านระบบบริหารโรงเรียน (system)</a>
-  </form>
+    <a class="btn primary block lg" id="lgo" href="https://system.banpadengschool.ac.th/api/publicservice-sso" style="text-align:center;text-decoration:none">เข้าสู่ระบบผ่าน portal</a>
+  </div>
 </main>
 
 <div id="app" class="shell" hidden>
@@ -275,8 +271,6 @@ set();setInterval(set,60000);document.addEventListener("visibilitychange",set);}
 </dialog>
 
 <div class="toast" id="toast" hidden></div>
-<script src="/js/turnstile.js"></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onSchoolTurnstile" async defer></script>
 <script type="module" src="/js/main.js"></script>
 <script src="/passkeys-client.js"></script><script src="/passkeys-ui.js"></script></body>
 </html>

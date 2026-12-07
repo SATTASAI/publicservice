@@ -6,7 +6,7 @@ import { ensureSchema } from "./lib/schema.js";
 import { bindCtx } from "./lib/notify.js";
 import { notifyPendingMerits } from "./routes/behavior.js";
 import { applySecurityHeaders } from "./lib/auth-sessions.js";
-import { login, logout } from "./routes/auth.js";
+import { logout } from "./routes/auth.js";
 import { handleSso } from "./routes/sso.js";
 import { handleMe, handleRoom, handleRecords, handleStaff, handleOverview, handleSettings, handleStats, handleReferrals, handleMerits } from "./routes/behavior.js";
 
@@ -18,7 +18,8 @@ async function routeApi(request, env, url) {
     if (origin && origin !== url.origin) return json({ error: "คำขอไม่ได้มาจากหน้าเว็บของระบบ" }, 403);
   }
   if(url.pathname.startsWith("/api/passkeys"))return handleSchoolPasskeys(request,env);
-  if (parts[1] === "auth" && parts[2] === "login" && method === "POST") return login(request, env);
+  // ล็อกอินที่ portal เท่านั้น (system.banpadengschool.ac.th) — ระบบนี้ไม่มีหน้าล็อกอินของตัวเองแล้ว
+  if (parts[1] === "auth" && parts[2] === "login" && method === "POST") return json({ error: "เข้าสู่ระบบผ่าน portal ที่ system.banpadengschool.ac.th เท่านั้น", portal: "https://system.banpadengschool.ac.th/api/publicservice-sso" }, 410);
   if (parts[1] === "auth" && parts[2] === "logout" && method === "POST") return logout(request, env);
   const user = await currentUser(request, env);
   switch (parts[1]) {

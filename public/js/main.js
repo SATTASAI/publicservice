@@ -61,21 +61,14 @@ async function boot() {
 }
 const SYSTEM_SSO = "https://system.banpadengschool.ac.th/api/publicservice-sso";
 function showLogin(msg) {
-  // ล็อกอินครั้งเดียว: ครั้งแรกในแท็บนี้ให้ไปเช็ก session ของ system ก่อน (ล็อกอิน system อยู่ = เข้าได้ทันที)
+  // ไม่มีหน้าล็อกอินของระบบนี้แล้ว: ครั้งแรกในแท็บนี้ไปขอ session จาก portal ทันที · ลองแล้วไม่สำเร็จ = แสดงปุ่มให้กดเอง (กันวนซ้ำ)
   if (!msg) { try { if (!sessionStorage.getItem("ssoTried")) { sessionStorage.setItem("ssoTried", "1"); if (location.search) sessionStorage.setItem("ssoNext", location.search); location.replace(SYSTEM_SSO); return; } } catch { /* */ } }
   $("app").hidden = true; $("login").hidden = false;
   if (msg) { $("lerr").textContent = msg; $("lerr").hidden = false; }
 }
-$("lf").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("lgo").disabled = true; $("lerr").hidden = true;
-  try {
-    await api("/api/auth/login", { method: "POST", body: { ...Object.fromEntries(new FormData($("lf"))), turnstile_token: window.SchoolTurnstile?.token() || "" } });
-    await boot();
-  } catch (ex) { $("lerr").textContent = ex.message; $("lerr").hidden = false; window.SchoolTurnstile?.reset(); }
-  $("lgo").disabled = false;
-});
-$("logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); try { sessionStorage.setItem("ssoTried", "1"); } catch { /* */ } location.reload(); };
+$("lgo").addEventListener("click", () => { try { sessionStorage.removeItem("ssoTried"); } catch { /* */ } });
+// session เดียวกับ portal: ออกจากระบบที่นี่ = ออกจาก portal และทุกระบบ
+$("logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); location.href = "https://system.banpadengschool.ac.th/logout.html"; };
 
 // ---------- นำทาง ----------
 document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
