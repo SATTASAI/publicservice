@@ -13,7 +13,7 @@
   --shadow:0 1px 0 rgba(20,33,31,.04), 0 1px 3px rgba(20,33,31,.06);
   --shadow-lg:0 18px 44px rgb(var(--shade) / .18);
   --safe-b:env(safe-area-inset-bottom, 0px); --safe-t:env(safe-area-inset-top, 0px);
-  --nav-h:84px; --bar-h:62px; --ease:cubic-bezier(.2,.9,.3,1);
+  --nav-h:78px; --bar-h:56px; --ease:cubic-bezier(.2,.9,.3,1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
@@ -79,7 +79,7 @@ html, body { overscroll-behavior: none; }
 /* แคปซูลหลังไอคอน: ขยายจากตรงกลางเมื่อเลือก */
 .nav button::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 50%; width: 58px; margin-left: -29px; border-radius: 999px;
   background: var(--prisoft); transform: scaleX(.3); opacity: 0; transition: transform .32s var(--ease), opacity .2s; }
-.nav svg { position: relative; width: 23px; height: 23px; fill: currentColor; padding: 0 16px; box-sizing: content-box; transition: transform .25s var(--ease); }
+.nav svg { position: relative; width: 22px; height: 22px; fill: currentColor; padding: 0 16px; box-sizing: content-box; transition: transform .25s var(--ease); }
 .nav span { position: relative; white-space: nowrap; transition: transform .25s var(--ease); }
 .nav button.on { color: var(--pri); }
 .nav button.on::before { transform: scaleX(1); opacity: 1; }
