@@ -24,36 +24,39 @@
     ".bh{position:absolute;inset:0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}",
     ".hole:hover .bh{transform:scale(1.1)}",
     ".hole.drag .bh{transform:scale(1.16)}",
-    ".hole:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff9a3c}",
-    /* แสงเรืองรอบนอก */
-    ".halo{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,176,92,.42) 0,rgba(255,120,40,.18) 34%,rgba(255,90,20,0) 62%);animation:breathe 3.6s ease-in-out infinite}",
-    /* จานพอกพูน (accretion disk) เอียงเกือบแนวระนาบ: ฝั่งที่หมุนเข้าหาเราสว่างกว่า (Doppler beaming) */
-    ".disk{position:absolute;left:-18%;top:-18%;width:136%;height:136%;transform:perspective(260px) rotateX(77deg)}",
-    ".disk i{position:absolute;inset:0;border-radius:50%;",
-    "background:conic-gradient(from 90deg,#fff7e0 0deg,#ffd27a 40deg,#ff8a2a 110deg,#a8330c 170deg,#5a1606 200deg,#a8330c 240deg,#ff8a2a 300deg,#ffd27a 340deg,#fff7e0 360deg);",
-    "-webkit-mask:radial-gradient(circle,transparent 22%,#000 26%,#000 46%,rgba(0,0,0,.55) 58%,transparent 70%);mask:radial-gradient(circle,transparent 22%,#000 26%,#000 46%,rgba(0,0,0,.55) 58%,transparent 70%);",
-    "animation:spin 2.6s linear infinite;filter:blur(.4px)}",
-    ".back{z-index:1}.front{z-index:4;-webkit-mask:linear-gradient(#0000 50%,#000 50%);mask:linear-gradient(#0000 50%,#000 50%)}",
-    /* ขอบฟ้าเหตุการณ์ + วงแหวนโฟตอน */
-    ".core{position:absolute;inset:31%;z-index:2;border-radius:50%;background:#000;box-shadow:0 0 0 1.2px rgba(255,236,200,.95),0 0 6px 2px rgba(255,190,110,.75),0 0 16px 4px rgba(255,120,40,.35)}",
-    /* แสงจากด้านหลังจานที่ถูกแรงโน้มถ่วงดัดโค้งข้ามด้านบน/ล่างของหลุมดำ (gravitational lensing) */
-    ".lens{position:absolute;inset:22%;z-index:3;border-radius:50%;",
-    "background:radial-gradient(circle,transparent 58%,rgba(255,214,150,.95) 62%,rgba(255,150,60,.75) 68%,rgba(255,110,30,.2) 76%,transparent 80%);",
-    "-webkit-mask:linear-gradient(#000 0 40%,#0000 47% 53%,rgba(0,0,0,.45) 60% 100%);mask:linear-gradient(#000 0 40%,#0000 47% 53%,rgba(0,0,0,.45) 60% 100%);animation:flicker 2.2s ease-in-out infinite}",
+    ".hole:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #5b8fe0}",
+    /* ท้องฟ้ามืดรอบหลุมดำ + แสงเรืองสีน้ำเงิน */
+    ".space{position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(3,6,16,.97) 0 44%,rgba(6,12,30,.75) 56%,rgba(20,40,90,.25) 64%,rgba(6,12,30,0) 72%);animation:breathe 4s ease-in-out infinite}",
+    /* ระนาบเอียงของจานฝุ่นก๊าซที่หมุนวน (มองเฉียงเป็นวงรี) */
+    ".tilt{position:absolute;inset:-6%;transform:rotate(-27deg) scaleY(.6)}",
+    ".arms,.arms i{position:absolute;inset:0;border-radius:50%}",
+    ".arms i{-webkit-mask:radial-gradient(circle,transparent 27%,rgba(0,0,0,.9) 31%,#000 43%,rgba(0,0,0,.55) 57%,transparent 71%);mask:radial-gradient(circle,transparent 27%,rgba(0,0,0,.9) 31%,#000 43%,rgba(0,0,0,.55) 57%,transparent 71%)}",
+    ".arms i:nth-child(1){background:radial-gradient(ellipse 30% 18% at 30% 62%,rgba(170,205,255,.55),transparent),radial-gradient(ellipse 26% 16% at 72% 36%,rgba(150,190,250,.5),transparent),conic-gradient(#081226,#2f5a9e 40deg,#bcd8ff 70deg,#24467e 110deg,#0a1630 160deg,#4a7cc6 210deg,#e6f1ff 245deg,#1c3765 290deg,#081226);filter:blur(.7px);animation:spin 7s linear infinite}",
+    ".arms i:nth-child(2){background:repeating-conic-gradient(rgba(200,225,255,0) 0 9deg,rgba(200,225,255,.6) 11deg,rgba(200,225,255,0) 14deg);filter:blur(1.3px);opacity:.45;animation:spin 4.2s linear infinite}",
+    /* ขอบฟ้าเหตุการณ์สีดำ + วงแหวนแสงสีส้มทองบาง ๆ */
+    ".core{position:absolute;inset:30%;border-radius:50%;background:#000;box-shadow:0 0 5px 1px rgba(255,140,40,.6),inset 0 0 6px rgba(255,140,40,.45)}",
+    ".core::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 200deg,#fff1cf,#ff9a2e 12%,rgba(255,140,40,.25) 30%,rgba(255,150,50,.15) 48%,#ffd08a 62%,#ff8a1e 72%,rgba(255,140,40,.25) 92%,#fff1cf);",
+    "-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2.2px),#000 calc(100% - 1.6px));mask:radial-gradient(closest-side,transparent calc(100% - 2.2px),#000 calc(100% - 1.6px));animation:spin 9s linear infinite}",
+    /* จุดแสงวาบบนวงแหวน */
+    ".gl{position:absolute;width:13%;height:13%;border-radius:50%;background:radial-gradient(circle,#fffaf0 0,#ffb44d 28%,rgba(255,130,30,0) 70%);animation:flicker 2.4s ease-in-out infinite}",
+    ".g1{left:29.4%;top:29.4%}.g2{left:57.6%;top:57.6%;animation-delay:-1.2s}",
+    /* ดาวระยิบรอบ ๆ */
+    ".stars{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(1.3px 1.3px at 14% 34%,#fff,transparent),radial-gradient(1px 1px at 80% 22%,#cfe2ff,transparent),radial-gradient(1.4px 1.4px at 88% 70%,#ffd9a0,transparent),radial-gradient(1px 1px at 26% 80%,#fff,transparent),radial-gradient(1px 1px at 62% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 40% 92%,#bcd6ff,transparent);animation:twinkle 2.8s ease-in-out infinite}",
     ".tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);white-space:nowrap;padding:6px 11px;border-radius:9px;background:rgba(14,10,24,.9);color:#fff;font:600 13px/1.2 Sarabun,'Noto Sans Thai',system-ui,sans-serif;opacity:0;transition:opacity .15s ease,transform .15s ease;pointer-events:none;text-align:center}",
     ".tip small{display:block;font-weight:400;font-size:11px;opacity:.7;margin-top:2px}",
     ".hole:hover:not(.drag) .tip,.hole:focus-visible .tip{opacity:1;transform:translate(-50%,0)}",
     "@keyframes spin{to{transform:rotate(360deg)}}",
-    "@keyframes breathe{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}",
-    "@keyframes flicker{0%,100%{opacity:.9}50%{opacity:1}}",
+    "@keyframes breathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}",
+    "@keyframes flicker{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}",
+    "@keyframes twinkle{0%,100%{opacity:.5}50%{opacity:1}}",
     /* วาร์ป: ม่านมืดหมุนวนขยายจากหลุมดำจนเต็มจอ */
     ".warp{position:fixed;inset:0;z-index:2147483001;pointer-events:none;overflow:hidden}",
     ".swirl{position:absolute;width:0;height:0}",
     ".swirl::before{content:'';position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;border-radius:50%;",
-    "background:radial-gradient(circle,#000 0,#000 18%,rgba(26,8,2,.96) 28%,rgba(160,60,10,.55) 38%,rgba(255,150,60,.25) 46%,rgba(0,0,0,0) 60%),conic-gradient(from 0deg,rgba(255,200,120,0),rgba(255,140,50,.45),rgba(120,30,8,.3),rgba(255,210,140,.45),rgba(255,200,120,0));",
+    "background:radial-gradient(circle,#000 0,#000 18%,#2a1404 19.5%,rgba(6,12,30,.97) 22%,rgba(30,60,120,.6) 36%,rgba(120,170,240,.25) 46%,rgba(0,0,0,0) 60%),conic-gradient(from 0deg,rgba(160,200,255,0),rgba(90,140,220,.45),rgba(10,20,50,.3),rgba(200,225,255,.45),rgba(160,200,255,0));",
     "transform:scale(0) rotate(0deg);animation:engulf .75s cubic-bezier(.55,0,.75,.2) forwards}",
     "@keyframes engulf{to{transform:scale(1) rotate(540deg)}}",
-    "@media (prefers-reduced-motion:reduce){.halo,.disk i,.lens{animation:none}}",
+    "@media (prefers-reduced-motion:reduce){.space,.arms i,.core::before,.gl,.stars{animation:none}}",
     "@media print{.hole,.warp{display:none}}"
   ].join("");
 
@@ -95,7 +98,7 @@
     btn.className = "hole";
     btn.type = "button";
     btn.setAttribute("aria-label", "กลับสู่ portal (ลากเพื่อย้ายตำแหน่ง)");
-    btn.innerHTML = '<span class="bh"><span class="halo"></span><span class="disk back"><i></i></span><span class="core"></span><span class="lens"></span><span class="disk front"><i></i></span></span><span class="tip">กลับสู่ portal<small>ลากเพื่อย้ายได้</small></span>';
+    btn.innerHTML = '<span class="bh"><span class="space"></span><span class="stars"></span><span class="tilt"><span class="arms"><i></i><i></i></span><span class="core"></span><span class="gl g1"></span><span class="gl g2"></span></span></span><span class="tip">กลับสู่ portal<small>ลากเพื่อย้ายได้</small></span>';
     root.appendChild(btn);
     // ต่อไว้ที่ <html> นอก <body> เพื่อไม่ให้ถูกย่อ/หมุนไปพร้อมหน้าเว็บตอนวาร์ป
     document.documentElement.appendChild(host);
