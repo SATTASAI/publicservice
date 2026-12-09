@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { parentBehavior, parseBirth, NOT_FOUND } from "../src/routes/parent.js";
+import { parentBehavior, parseBirth, NOT_FOUND, NOT_PRIMARY } from "../src/routes/parent.js";
 
 // shim D1 บน node:sqlite (in-memory) — ไม่แตะฐานจริง
 function d1(db) {
@@ -26,11 +26,13 @@ function setup() {
     CREATE TABLE ps_parent_throttles (throttle_key TEXT PRIMARY KEY, fail_count INTEGER NOT NULL DEFAULT 0, first_fail_at INTEGER NOT NULL, locked_until INTEGER);
     INSERT INTO students VALUES (1, '1100000000001', '2017-03-05', 'เด็กชาย', 'ทดสอบ', 'ใจดี', 'เด็กชายทดสอบ ใจดี');
     INSERT INTO students VALUES (2, '1100000000002', '2016-01-01', 'เด็กหญิง', 'ย้าย', 'ไป', '');
+    INSERT INTO students VALUES (3, '1100000000003', '2021-06-01', 'เด็กหญิง', 'อนุบาล', 'น้อย', '');
     INSERT INTO academic_years VALUES (1, 2569, '2569', 'active');
     INSERT INTO academic_terms VALUES (1, 1, 1, '2000-01-01', '2000-06-30');
     INSERT INTO academic_terms VALUES (2, 1, 2, '2000-07-01', '2099-12-31');
     INSERT INTO student_enrollments VALUES (1, 1, 1, 2, 'ป.3', '1', 'enrolled');
-    INSERT INTO student_enrollments VALUES (2, 2, 1, 2, 'ป.4', '1', 'transferred');`);
+    INSERT INTO student_enrollments VALUES (2, 2, 1, 2, 'ป.4', '1', 'transferred');
+    INSERT INTO student_enrollments VALUES (3, 3, 1, 2, 'อ.2', '1', 'enrolled');`);
   const ins = db.prepare("INSERT INTO ps_behavior_records (academic_year_id, term_number, student_id, points, reason, incident_date, created_by, created_at, cancelled_at) VALUES (?,?,?,?,?,?,?,?,?)");
   ins.run(1, 2, 1, -10, "หนีเรียน", "2026-11-01", 9, "2026-11-01 02:00:00", null);
   ins.run(1, 2, 1, 5, "ช่วยครู", "2026-11-02", 9, "2026-11-02 02:00:00", null);
@@ -82,4 +84,12 @@ test("ตรวจรูปแบบข้อมูลก่อนค้นฐ�
   const { env } = setup();
   await assert.rejects(parentBehavior(req({ national_id: "123", birth_date: "05/03/2560" }), env), /13 หลัก/);
   await assert.rejects(parentBehavior(req({ national_id: "1100000000001", birth_date: "2560-03-05" }), env), /วว\/ดด\/ปปปป/);
+});
+
+test("นักเรียนอนุบาล: แจ้งว่าใช้กับ ป.1–6 และไม่นับเป็นการกรอกผิด", async () => {
+  const { db, env } = setup();
+  const res = await parentBehavior(req({ national_id: "1100000000003", birth_date: "01/06/2564" }), env);
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).error, NOT_PRIMARY);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM ps_parent_throttles").get().n, 0);
 });

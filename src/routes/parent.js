@@ -8,7 +8,8 @@ import { verifyTurnstile, TURNSTILE_ERROR } from "../lib/auth-sessions.js";
 import { resolveYear, yearTerms, currentTerm, isPrimaryGrade, LEFT_STATUSES } from "../lib/roster.js";
 import { BASE_SCORE, PASS_MIN, foldScore } from "../lib/schema.js";
 
-export const NOT_FOUND = "เลขบัตรประจำตัวประชาชนหรือวันเกิดไม่ถูกต้อง";
+export const NOT_FOUND = "ไม่พบข้อมูล ตรวจเลขบัตรประจำตัวประชาชนและวันเกิดของนักเรียนให้ตรงกับทะเบียนโรงเรียน";
+export const NOT_PRIMARY = "ระบบคะแนนพฤติกรรมใช้กับนักเรียนชั้น ป.1–ป.6 เท่านั้น";
 const MAX_FAILS = 5;
 const WINDOW_SEC = 15 * 60;
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -74,7 +75,9 @@ export async function parentBehavior(request, env) {
     `SELECT se.grade_level, se.classroom, se.status FROM student_enrollments se JOIN academic_terms t ON t.id = se.academic_term_id
       WHERE t.academic_year_id = ? AND se.student_id = ? ORDER BY t.term_number DESC, se.id DESC LIMIT 1`
   ).bind(year.id, st.id).first();
-  if (!en || !isPrimaryGrade(en.grade_level) || LEFT_STATUSES.includes(en.status)) return notFound();
+  if (!en || LEFT_STATUSES.includes(en.status)) return notFound();
+  // เลขบัตร + วันเกิดตรงแล้ว แต่เป็นชั้นอนุบาล → บอกตรง ๆ ไม่นับเป็นการกรอกผิด
+  if (!isPrimaryGrade(en.grade_level)) return json({ error: NOT_PRIMARY }, 404, NO_STORE);
 
   const { results } = await env.DB.prepare(
     `SELECT points, reason, incident_date, created_at FROM ps_behavior_records
