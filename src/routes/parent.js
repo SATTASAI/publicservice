@@ -60,7 +60,7 @@ export async function parentBehavior(request, env) {
   const nid = String(body.national_id || "").replace(/\D/g, "");
   if (nid.length !== 13) fail(400, "เลขบัตรประจำตัวประชาชนต้องมี 13 หลัก");
   const birth = parseBirth(body.birth_date);
-  if (!birth) fail(400, "กรอกวันเกิดเป็น วว/ดด/ปปปป เช่น 05/03/2560");
+  if (!birth) fail(400, "วันเกิดไม่ถูกต้อง ตรวจวันที่ เดือน และปีเกิดอีกครั้ง");
   if (!(await verifyTurnstile(env, body.turnstile_token, request)).ok) fail(400, TURNSTILE_ERROR);
 
   const notFound = async () => { await recordFail(env, key); return json({ error: NOT_FOUND }, 404, NO_STORE); };

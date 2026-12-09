@@ -7,13 +7,17 @@
     var d = new Date(String(iso).slice(0, 10) + 'T12:00:00+07:00');
     return isNaN(d) ? '' : new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(d);
   };
-  var form = $('form'), nid = $('nid'), birth = $('birth'), err = $('err'), btn = $('submit'), out = $('result');
+  var form = $('form'), nid = $('nid'), bd = $('bd'), bm = $('bm'), by = $('by'), err = $('err'), btn = $('submit'), out = $('result');
 
-  // ใส่ / ให้อัตโนมัติในช่องวันเกิด
-  birth.addEventListener('input', function () {
-    var v = birth.value.replace(/\D/g, '').slice(0, 8);
-    birth.value = v.length > 4 ? v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4) : v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
-  });
+  // วันเกิดแบบเลือก วัน / เดือน / ปี พ.ศ. (กันสลับวันกับเดือน)
+  var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  var add = function (sel, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); };
+  for (var d = 1; d <= 31; d++) add(bd, d, d);
+  MONTHS.forEach(function (m, i) { add(bm, i + 1, m); });
+  var thisBe = new Date().getFullYear() + 543;
+  for (var y = thisBe - 2; y >= thisBe - 18; y--) add(by, y, y);
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var birthValue = function () { return bd.value && bm.value && by.value ? pad(bd.value) + '/' + pad(bm.value) + '/' + by.value : ''; };
 
   function showError(msg) { err.textContent = msg; err.hidden = false; }
 
@@ -37,7 +41,7 @@
     out.hidden = false;
     form.hidden = true;
     $('refresh').onclick = function () { submit(); };
-    $('other').onclick = function () { out.hidden = true; out.innerHTML = ''; form.hidden = false; nid.value = ''; birth.value = ''; nid.focus(); };
+    $('other').onclick = function () { out.hidden = true; out.innerHTML = ''; form.hidden = false; nid.value = ''; bd.value = ''; bm.value = ''; by.value = ''; nid.focus(); };
   }
 
   var busy = false;
@@ -46,11 +50,12 @@
     err.hidden = true;
     var id = nid.value.replace(/\D/g, '');
     if (id.length !== 13) { form.hidden = false; out.hidden = true; return showError('เลขบัตรประจำตัวประชาชนต้องมี 13 หลัก'); }
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(birth.value)) { form.hidden = false; out.hidden = true; return showError('กรอกวันเกิดเป็น วว/ดด/ปปปป เช่น 05/03/2560'); }
+    var birth = birthValue();
+    if (!birth) { form.hidden = false; out.hidden = true; return showError('เลือกวันเกิดให้ครบ วันที่ เดือน และปี พ.ศ.'); }
     busy = true; btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ…';
     fetch('/api/parent/behavior', {
       method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ national_id: id, birth_date: birth.value, turnstile_token: window.SchoolTurnstile ? SchoolTurnstile.token() : '' })
+      body: JSON.stringify({ national_id: id, birth_date: birth, turnstile_token: window.SchoolTurnstile ? SchoolTurnstile.token() : '' })
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
         if (!x.ok) { form.hidden = false; out.hidden = true; showError(x.d.error || 'ตรวจสอบไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }

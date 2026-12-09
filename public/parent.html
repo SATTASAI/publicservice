@@ -22,12 +22,16 @@
   <form id="form" class="card" novalidate>
     <label for="nid">เลขบัตรประจำตัวประชาชนนักเรียน (13 หลัก)</label>
     <input id="nid" name="national_id" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x" required>
-    <label for="birth">วันเกิดนักเรียน (วว/ดด/ปปปป)</label>
-    <input id="birth" name="birth_date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="เช่น 05/03/2560" required>
+    <fieldset class="birth">
+      <legend>วันเกิดนักเรียน</legend>
+      <select id="bd" aria-label="วันที่เกิด" required><option value="">วันที่</option></select>
+      <select id="bm" aria-label="เดือนเกิด" required><option value="">เดือน</option></select>
+      <select id="by" aria-label="ปีเกิด (พ.ศ.)" required><option value="">ปี พ.ศ.</option></select>
+    </fieldset>
     <div data-turnstile class="turnstile-box"></div>
     <p id="err" class="err" role="alert" hidden></p>
     <button id="submit" type="submit">ตรวจสอบ</button>
-    <p class="note">สำหรับนักเรียนชั้น ป.1–ป.6 · ปีเกิดใส่เป็น พ.ศ. หรือ ค.ศ. ก็ได้ · ระบบไม่บันทึกเลขบัตรไว้ในเครื่อง</p>
+    <p class="note">สำหรับนักเรียนชั้น ป.1–ป.6 · ระบบไม่บันทึกเลขบัตรไว้ในเครื่อง</p>
   </form>
 
   <section id="result" class="card" hidden aria-live="polite"></section>

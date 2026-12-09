@@ -83,7 +83,7 @@ test("ข้อมูลไม่ตรง/ย้ายออก ตอบข้
 test("ตรวจรูปแบบข้อมูลก่อนค้นฐาน", async () => {
   const { env } = setup();
   await assert.rejects(parentBehavior(req({ national_id: "123", birth_date: "05/03/2560" }), env), /13 หลัก/);
-  await assert.rejects(parentBehavior(req({ national_id: "1100000000001", birth_date: "2560-03-05" }), env), /วว\/ดด\/ปปปป/);
+  await assert.rejects(parentBehavior(req({ national_id: "1100000000001", birth_date: "2560-03-05" }), env), /วันเกิดไม่ถูกต้อง/);
 });
 
 test("นักเรียนอนุบาล: แจ้งว่าใช้กับ ป.1–6 และไม่นับเป็นการกรอกผิด", async () => {
