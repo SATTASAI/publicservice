@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจสอบคะแนนพฤติกรรม · โรงเรียนบ้านป่าเด็ง</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12305a">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/parent.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <img src="/logo.png" alt="" width="48" height="48">
+    <div><h1>ตรวจสอบคะแนนพฤติกรรม</h1><p>สำหรับผู้ปกครอง · โรงเรียนบ้านป่าเด็ง</p></div>
+  </header>
+
+  <form id="form" class="card" novalidate>
+    <label for="nid">เลขบัตรประจำตัวประชาชนนักเรียน (13 หลัก)</label>
+    <input id="nid" name="national_id" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x" required>
+    <label for="birth">วันเกิดนักเรียน (วว/ดด/ปปปป)</label>
+    <input id="birth" name="birth_date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="เช่น 05/03/2560" required>
+    <div data-turnstile class="turnstile-box"></div>
+    <p id="err" class="err" role="alert" hidden></p>
+    <button id="submit" type="submit">ตรวจสอบ</button>
+    <p class="note">ปีเกิดใส่เป็น พ.ศ. หรือ ค.ศ. ก็ได้ · ระบบไม่บันทึกเลขบัตรไว้ในเครื่อง</p>
+  </form>
+
+  <section id="result" class="card" hidden aria-live="polite"></section>
+</main>
+<script src="/js/turnstile.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onSchoolTurnstile" async defer></script>
+<script src="/js/parent.js"></script>
+</body>
+</html>

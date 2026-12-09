@@ -30,12 +30,12 @@ npx wrangler dev        # ใช้ --local เท่านั้น ห้า�
 
 ```
 src/index.js          → router + scheduled()
-src/routes/           → auth, behavior, passkeys, sso
+src/routes/           → auth, behavior, passkeys, sso, parent (หน้าผู้ปกครอง)
 src/lib/schema.js     → สร้างตาราง ps_* อัตโนมัติ
 src/lib/crypto.js, auth-sessions.js → สำเนาจาก students-report
 src/lib/roster.js     → สำเนาตรรกะรายชื่อจาก students-report
 src/lib/notify.js     → ส่งแจ้งเตือนผ่าน school-notify
-public/               → index.html, js/, app.css, manifest
+public/               → index.html, js/, app.css, manifest, parent.html/parent.css/js/parent.js (หน้าผู้ปกครอง)
 ```
 
 ## ฐานข้อมูลกลาง `banpadeng_school_db` (ใช้ร่วมหลายระบบ)
@@ -61,6 +61,7 @@ teaching-media, evaluatesystem และ school-cooperative ความผิ�
 - สิทธิ์: ครูประจำชั้นเห็นเฉพาะห้องตน · ครูฝ่ายปกครอง = ฝ่ายบริหารทั่วไป (`general`) + `ps_staff_roles` + superadmin/executive
 - การตั้งค่าใน `ps_settings` แก้ได้เฉพาะผู้ดูแลระบบ/ผู้บริหาร
 
+- หน้าผู้ปกครอง `/parent.html` + `POST /api/parent/behavior` (ไม่ต้องล็อกอิน): เลขบัตร ปชช. นักเรียน 13 หลัก + วันเกิด วว/ดด/ปปปป (พ.ศ./ค.ศ.) → คะแนนคงเหลือ + รายการหัก/เพิ่มของภาคปัจจุบัน ไม่แสดงชื่อครู ไม่แคช (ข้อมูลล่าสุดทุกครั้ง) · ผิด 5 ครั้ง/15 นาที/IP ล็อก 15 นาที (`ps_parent_throttles`) + Turnstile · ลิงก์จาก banpadengschool.ac.th/parent (คำสั่งผู้ใช้ 9 ธ.ค. 2569)
 - ฝังหน้าเว็บได้เฉพาะตัวเองและ portal (`frame-ancestors 'self' https://system.banpadengschool.ac.th`) เพื่อให้แอป portal บน iPhone เปิดระบบเต็มจอในแอป (คำสั่งผู้ใช้ 6 ธ.ค. 2569)
 
 ## ข้อตกลงการเขียนโค้ด

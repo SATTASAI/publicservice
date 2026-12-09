@@ -8,6 +8,7 @@ import { notifyPendingMerits } from "./routes/behavior.js";
 import { applySecurityHeaders } from "./lib/auth-sessions.js";
 import { logout } from "./routes/auth.js";
 import { handleSso } from "./routes/sso.js";
+import { parentBehavior } from "./routes/parent.js";
 import { handleMe, handleRoom, handleRecords, handleStaff, handleOverview, handleSettings, handleStats, handleReferrals, handleMerits } from "./routes/behavior.js";
 
 async function routeApi(request, env, url) {
@@ -21,6 +22,8 @@ async function routeApi(request, env, url) {
   // ล็อกอินที่ portal เท่านั้น (system.banpadengschool.ac.th) — ระบบนี้ไม่มีหน้าล็อกอินของตัวเองแล้ว
   if (parts[1] === "auth" && parts[2] === "login" && method === "POST") return json({ error: "เข้าสู่ระบบผ่าน portal ที่ system.banpadengschool.ac.th เท่านั้น", portal: "https://system.banpadengschool.ac.th/api/publicservice-sso" }, 410);
   if (parts[1] === "auth" && parts[2] === "logout" && method === "POST") return logout(request, env);
+  // หน้าผู้ปกครอง ไม่ต้องเข้าสู่ระบบ (เลขบัตรนักเรียน + วันเกิด)
+  if (parts[1] === "parent" && parts[2] === "behavior" && method === "POST") return parentBehavior(request, env);
   const user = await currentUser(request, env);
   switch (parts[1]) {
     case "me": return handleMe(request, env, user, url);

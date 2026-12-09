@@ -71,6 +71,9 @@ const STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS ps_merit_reviews (
     deed_id INTEGER PRIMARY KEY, status TEXT NOT NULL CHECK (status IN ('approved', 'rejected')),
     points INTEGER, record_id INTEGER, decided_by INTEGER NOT NULL, decided_at TEXT NOT NULL DEFAULT (datetime('now')), note TEXT)`,
+  // จำกัดการลองของหน้าผู้ปกครอง (src/routes/parent.js) ต่อ IP · เวลาเป็น unix seconds
+  `CREATE TABLE IF NOT EXISTS ps_parent_throttles (
+    throttle_key TEXT PRIMARY KEY, fail_count INTEGER NOT NULL DEFAULT 0, first_fail_at INTEGER NOT NULL, locked_until INTEGER)`,
 ];
 
 const ready = new WeakMap();
