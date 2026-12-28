@@ -1,6 +1,6 @@
 /* ประตูมิติกลับสู่ portal (PC + มือถือ) — สำเนาเดียวกันทุกระบบของโรงเรียนบ้านป่าเด็ง
    หลุมดำ (เริ่มที่มุมซ้ายล่าง) ลากไปวางตรงไหนก็ได้ · กดแล้วหน้าจอถูกดูดเข้าหลุมดำ (วาร์ป) แล้วไปหน้า portal
-   กดค้าง ~0.7 วินาทีโดยไม่ขยับ = เปิดมินิเกม "หลุมดำกินดาว" (ไม่เก็บคะแนน)
+   กดค้าง ~0.7 วินาทีโดยไม่ขยับ = เมนูเลือกเกม: "หลุมดำกินดาว" (ไม่เก็บคะแนน) · "English 4 Skills" (เปิดแท็บใหม่) — คำสั่งผู้ใช้ 28 ธ.ค. 2569
    ตำแหน่งที่ลากไว้จำในคุกกี้ของโดเมน banpadengschool.ac.th → ใช้ตำแหน่งเดียวกันทุกระบบ
    แสดงเฉพาะจอกว้าง ≥1024px + เมาส์ · ไม่แสดงในกรอบ (iframe) · ไม่แสดงในแอปที่ติดตั้ง/ตอนพิมพ์ · ไม่แสดงบนหน้า portal/ล็อกอิน
    ใช้ Shadow DOM + constructable stylesheet ไม่ชนสไตล์ของระบบนั้น และไม่ต้องอนุญาต inline style ใน CSP
@@ -92,9 +92,19 @@
     ".panel p{margin:0 0 16px;opacity:.85;font-weight:400}",
     ".panel button{margin:0 5px;padding:9px 18px;border:0;border-radius:10px;font:600 15px Sarabun,'Noto Sans Thai',system-ui,sans-serif;cursor:pointer;background:#ff9a2e;color:#1a0d00}",
     ".panel button.ghost{background:rgba(255,255,255,.12);color:#fff}",
+    /* เมนูเลือกเกม */
+    ".menu{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:rgba(3,6,18,.62);font:600 16px/1.35 Sarabun,'Noto Sans Thai',system-ui,sans-serif;color:#e8f0ff;animation:fadein .2s ease}",
+    ".menu .box{position:relative;width:min(380px,100%);box-sizing:border-box;padding:22px 20px 20px;border-radius:20px;background:#0b1228;box-shadow:0 0 0 1px rgba(140,180,255,.25),0 20px 60px rgba(0,0,0,.6)}",
+    ".menu h2{margin:0 0 14px;font-size:20px;color:#ffc46b}",
+    ".menu .x{top:12px;right:12px}",
+    ".menu .pick{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin-top:10px;padding:12px 14px;border:0;border-radius:14px;background:rgba(140,180,255,.1);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".menu .pick:hover{background:rgba(140,180,255,.2)}",
+    ".menu .pick:focus-visible,.menu .x:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}",
+    ".menu .pick svg{width:46px;height:46px;flex:none}",
+    ".menu .pick small{display:block;font-weight:400;font-size:13.5px;opacity:.8}",
     "@keyframes fadein{from{opacity:0}}",
     "@media (hover:none){.hole .tip{display:none}}", // มือถือ: ไม่โชว์ป้ายคำอธิบายตอนแตะ
-    "@media print{.hole,.warp,.game{display:none}}"
+    "@media print{.hole,.warp,.game,.menu{display:none}}"
   ].join("");
 
   // ---------- ตำแหน่ง: เก็บเป็นสัดส่วนของพื้นที่จอ (0–1) ในคุกกี้ร่วมทุกระบบ ----------
@@ -154,7 +164,7 @@
       pid = e.pointerId; moved = false; sx = e.clientX; sy = e.clientY; ox = cx - S / 2; oy = cy - S / 2;
       try { btn.setPointerCapture(pid); } catch (err) {}
       held = false; clearTimeout(hold);
-      hold = setTimeout(function () { held = true; openGame(); }, 700);
+      hold = setTimeout(function () { held = true; openMenu(); }, 700);
     });
     btn.addEventListener("pointermove", function (e) {
       if (pid !== e.pointerId) return;
@@ -181,6 +191,29 @@
     btn.addEventListener("pointercancel", end);
     btn.addEventListener("contextmenu", function (e) { e.preventDefault(); }); // มือถือ: กดค้างไม่ขึ้นเมนูของเบราว์เซอร์
     btn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); warp(); } });
+  }
+
+  // ---------- เมนูเลือกเกม (กดค้างที่หลุมดำ) ----------
+  var ENGLISH = "https://english.banpadengschool.ac.th/";
+  var menu = null;
+  function openMenu() {
+    if (menu || gameOn || going) return;
+    var m = menu = document.createElement("div");
+    m.className = "menu";
+    m.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="เลือกเกม"><h2>เลือกเกม</h2><button class="x" type="button" aria-label="ปิด">×</button>'
+      + '<button class="pick star" type="button"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#111c44"/><ellipse cx="23" cy="23" rx="19" ry="7" fill="#ff9a2e" transform="rotate(-20 23 23)"/><ellipse cx="23" cy="23" rx="14" ry="4" fill="#ffd08a" transform="rotate(-20 23 23)"/><circle cx="23" cy="23" r="8" fill="#02040b"/><circle cx="35" cy="11" r="2" fill="#fff"/><circle cx="10" cy="34" r="1.5" fill="#9cc4ff"/></svg><span>หลุมดำกินดาว<small>กินดาวที่เล็กกว่าให้โตขึ้นใน 60 วินาที</small></span></button>'
+      + '<a class="pick eng" target="_blank" rel="noopener"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#2f7de1"/><path d="M11 13h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H22l-7 6v-6h-4a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z" fill="#fff"/><path d="M14.500 27 18 17h2.400l3.500 10h-2.300l-.7-2.200h-3.500l-.7 2.200Zm3.500-4h2.400l-1.200-3.800ZM26 17h3.800c2 0 3.200 1 3.200 2.600 0 1-.5 1.800-1.400 2.100 1.200.3 1.900 1.200 1.900 2.400 0 1.800-1.300 2.900-3.500 2.900h-4Zm2.200 4h1.300c.8 0 1.300-.4 1.300-1.100s-.5-1.100-1.300-1.100h-1.300Zm0 4.200h1.600c.9 0 1.400-.5 1.400-1.300s-.5-1.200-1.400-1.200h-1.600Z" fill="#2f7de1"/></svg><span>English 4 Skills<small>ฝึกฟัง พูด อ่าน เขียน ภาษาอังกฤษ (เปิดแท็บใหม่)</small></span></a></div>';
+    root.appendChild(m);
+    var ready = Date.now() + 250; // กันนิ้ว/เมาส์ที่กดค้างอยู่ไปโดนตัวเลือกตอนปล่อย
+    function close() { removeEventListener("keydown", key, true); m.remove(); menu = null; }
+    function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+    addEventListener("keydown", key, true);
+    m.querySelector(".eng").href = ENGLISH;
+    m.querySelector(".x").onclick = close;
+    m.addEventListener("click", function (e) { if (e.target === m && Date.now() > ready) close(); });
+    m.querySelector(".star").onclick = function () { close(); openGame(); };
+    m.querySelector(".eng").addEventListener("click", function () { setTimeout(close, 0); });
+    m.querySelector(".star").focus({ preventScroll: true });
   }
 
   // ---------- มินิเกม "หลุมดำกินดาว": บังคับหลุมดำด้วยเมาส์ กินของที่เล็กกว่าเพื่อโต หลบของที่ใหญ่กว่า · รอบละ 60 วินาที ----------
@@ -387,7 +420,7 @@
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)");
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     }
-    // กดค้างแล้วเข้าเกมทันที (ไม่มีการ์ดแนะนำ)
+    // เลือกจากเมนูแล้วเข้าเกมทันที (ไม่มีการ์ดแนะนำ)
     reset();
   }
 
@@ -427,8 +460,10 @@
     else if (home) home.style.display = "none";
   }
   var going = false;
-  // แยกองค์ประกอบบนจอทีละชิ้น ยืดเป็นเส้น (spaghettification) แล้วหมุนวนเข้าหลุมดำ · ชิ้นที่ใกล้ถูกดูดก่อน
+  // แยกองค์ประกอบบนจอ แล้วแตกแต่ละชิ้นเป็นเศษเล็ก ๆ (สำเนาที่ตัดด้วย clip-path) ยืดเป็นเส้น (spaghettification) หมุนวนเข้าหลุมดำ
+  // เศษที่ใกล้ถูกดูดก่อน · ชิ้นใหญ่แตกละเอียดกว่า (คำสั่งผู้ใช้ 20 ธ.ค. 2569)
   var SEL = "img,svg,video,canvas,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,li,td,th,label,a,[class*=card],[class*=btn],[class*=chip],[class*=badge],[class*=icon]";
+  var shards = [], hidden = [];
   function shatter(T) {
     var vw = innerWidth, vh = innerHeight, all = document.body.querySelectorAll(SEL), picked = [], anims = [];
     for (var i = 0; i < all.length && i < 2000 && picked.length < (desk.matches ? 90 : 40); i++) {
@@ -441,20 +476,59 @@
       picked.push({ el: el, r: r });
     }
     var far = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) || 1, dir = cx < vw / 2 ? -1 : 1;
-    picked.forEach(function (p) {
-      var ex = p.r.left + p.r.width / 2, ey = p.r.top + p.r.height / 2, vx = ex - cx, vy = ey - cy, d = Math.hypot(vx, vy), kf = [];
+    // จำนวนเศษทั้งหมด: มือถือจำกัดน้อยกว่า (หนักเครื่อง)
+    var budget = desk.matches ? 900 : 360, TILE = desk.matches ? 26 : 30, MAXG = desk.matches ? 8 : 6;
+    function fly(node, x0, y0, w, h, ox, oy, jit) {
+      // x0,y0 = มุมซ้ายบนของเศษบนจอ · ox,oy = ตำแหน่งเศษในชิ้นเดิม (ใช้กับ transform-origin)
+      var ex = x0 + w / 2, ey = y0 + h / 2, vx = ex - cx, vy = ey - cy, d = Math.hypot(vx, vy), kf = [];
+      var spin = (Math.random() * 2 - 1) * 240, kx = (Math.random() * 2 - 1) * jit, ky = (Math.random() * 2 - 1) * jit;
       for (var k = 0; k <= 8; k++) {
         var f = k / 8, rad = 1 - Math.pow(f, 1.6), th = dir * f * f * 2.6, c = Math.cos(th), s = Math.sin(th);
-        var px = cx + (vx * c - vy * s) * rad, py = cy + (vx * s + vy * c) * rad, phi = Math.atan2(py - cy, px - cx) * 180 / Math.PI;
+        // ช่วงต้น: เศษกระเด็นแยกออกจากกันเล็กน้อยก่อนถูกดูด
+        var burst = Math.sin(Math.min(1, f * 2.2) * Math.PI) * (1 - f);
+        var px = cx + (vx * c - vy * s) * rad + kx * burst, py = cy + (vx * s + vy * c) * rad + ky * burst, phi = Math.atan2(py - cy, px - cx) * 180 / Math.PI;
         var sc = Math.max(0.02, 1 - Math.pow(f, 1.3)), st = 1 + 2.4 * f * f;
         kf.push({
-          transform: "translate(" + (px - ex).toFixed(1) + "px," + (py - ey).toFixed(1) + "px) rotate(" + phi.toFixed(1) + "deg) scale(" + (sc * st).toFixed(3) + "," + (sc / st).toFixed(3) + ") rotate(" + (-phi + dir * f * 120).toFixed(1) + "deg)",
+          transform: "translate(" + (px - ex).toFixed(1) + "px," + (py - ey).toFixed(1) + "px) rotate(" + phi.toFixed(1) + "deg) scale(" + (sc * st).toFixed(3) + "," + (sc / st).toFixed(3) + ") rotate(" + (-phi + dir * f * 120 + spin * f).toFixed(1) + "deg)",
           opacity: f < 0.75 ? 1 : (1 - f) * 4,
-          filter: "brightness(" + (1 + f * 0.8).toFixed(2) + ") blur(" + (f * 1.5).toFixed(2) + "px)"
+          filter: "brightness(" + (1 + f * 0.8).toFixed(2) + ")"
         });
       }
-      var delay = Math.min(1, d / far) * T * 0.4;
-      try { anims.push(p.el.animate(kf, { duration: T - delay, delay: delay, easing: "cubic-bezier(.45,0,.85,.35)", fill: "forwards" })); } catch (e) {}
+      if (ox != null) node.style.transformOrigin = (ox + w / 2).toFixed(1) + "px " + (oy + h / 2).toFixed(1) + "px";
+      var delay = Math.min(1, d / far) * T * 0.4 + Math.random() * T * 0.06;
+      try { anims.push(node.animate(kf, { duration: Math.max(80, T - delay), delay: delay, easing: "cubic-bezier(.45,0,.85,.35)", fill: "forwards" })); } catch (e) {}
+    }
+    picked.forEach(function (p, idx) {
+      var r = p.r, el = p.el, tag = el.tagName;
+      var cols = Math.max(1, Math.min(MAXG, Math.round(r.width / TILE))), rows = Math.max(1, Math.min(MAXG, Math.round(r.height / TILE)));
+      // ยังเหลือชิ้นให้แตกต่อ: แบ่งงบที่เหลือให้ชิ้นที่ยังไม่ทำ
+      var left = picked.length - idx, share = Math.max(1, Math.floor(budget / left));
+      while (cols * rows > share && (cols > 1 || rows > 1)) { if (cols >= rows) cols--; else rows--; }
+      // canvas/video สำเนาไม่มีภาพ · ชิ้นเล็กมาก = ดูดทั้งชิ้นแบบเดิม
+      if (cols * rows < 2 || tag === "CANVAS" || tag === "VIDEO" || !el.parentNode) { fly(el, r.left, r.top, r.width, r.height, null, null, 0); return; }
+      budget -= cols * rows;
+      var cw = r.width / cols, ch = r.height / rows, made = 0;
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var c;
+        try { c = el.cloneNode(true); } catch (e) { continue; }
+        if (c.removeAttribute) { c.removeAttribute("id"); c.setAttribute("aria-hidden", "true"); }
+        if (c.querySelectorAll) c.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+        var cs = c.style;
+        cs.position = "absolute"; cs.left = "0px"; cs.top = "0px"; cs.margin = "0"; cs.boxSizing = "border-box";
+        cs.width = r.width + "px"; cs.height = r.height + "px"; cs.pointerEvents = "none"; cs.transition = "none"; cs.animation = "none";
+        // ขอบเศษซ้อนกัน 0.5px กันเส้นรอยต่อ
+        var t = y * ch - 0.5, l = x * cw - 0.5, bt = r.height - (y + 1) * ch - 0.5, rt = r.width - (x + 1) * cw - 0.5;
+        cs.clipPath = cs.webkitClipPath = "inset(" + Math.max(0, t).toFixed(1) + "px " + Math.max(0, rt).toFixed(1) + "px " + Math.max(0, bt).toFixed(1) + "px " + Math.max(0, l).toFixed(1) + "px)";
+        el.parentNode.insertBefore(c, el);
+        shards.push(c);
+        // วางให้ตรงตำแหน่งเดิมบนจอ ไม่ว่ากล่องอ้างอิงตำแหน่งจะเป็นอะไร
+        var m = c.getBoundingClientRect();
+        cs.left = (r.left - m.left).toFixed(1) + "px"; cs.top = (r.top - m.top).toFixed(1) + "px";
+        fly(c, r.left + x * cw, r.top + y * ch, cw, ch, x * cw, y * ch, Math.min(26, 6 + Math.max(cw, ch) * 0.6));
+        made++;
+      }
+      if (made) { hidden.push([el, el.style.visibility]); el.style.visibility = "hidden"; }
+      else fly(el, r.left, r.top, r.width, r.height, null, null, 0);
     });
     return anims;
   }
@@ -515,6 +589,8 @@
     document.body.style.transform = document.body.style.filter = document.body.style.transition = "";
     document.body.style.transformOrigin = "";
     try { document.getAnimations().forEach(function (a) { if (a.effect && a.effect.target && a.effect.target.nodeType === 1 && a.effect.getKeyframes().length === 9) a.cancel(); }); } catch (err) {}
+    shards.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); }); shards = [];
+    hidden.forEach(function (h) { h[0].style.visibility = h[1]; }); hidden = [];
     var lf = document.getElementById("bpdWarpLens");
     if (lf && lf.ownerSVGElement) lf.ownerSVGElement.remove();
     document.documentElement.style.overflow = "";
