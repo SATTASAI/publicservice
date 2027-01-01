@@ -22,3 +22,15 @@ footer { padding:4px 20px calc(28px + env(safe-area-inset-bottom)); text-align:c
 @media (min-width:640px) { nav ol { columns:2; column-gap:36px; } }
 @media (prefers-color-scheme:dark) { :root { --bg:#12161c; --card:#1b2129; --ink:#e8ecf1; --muted:#a3aebb; --line:#303945; --link:#a9cdf5; } }
 @media print { :root { --bg:#fff; --card:#fff; --ink:#000; --muted:#333; --line:#fff; --link:#000; } .m-bar,nav { display:none; } header { background:none; color:#000; padding:0 0 10px; } body { font-size:12pt; line-height:1.5; } main { padding:0; max-width:none; } section { padding:0; break-inside:avoid; } }
+/* ภาพประกอบ: ถ่ายด้วย dev/manual-shots.mjs ตัวเลขในคำอธิบายตรงกับวงกลมแดงในภาพ */
+figure { margin:18px 0 4px; padding-top:16px; border-top:1px solid var(--line); }
+figure a { display:block; }
+figure img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; }
+figure.tall img { max-width:300px; margin:0 auto; }
+figcaption { margin-top:12px; font-size:16px; line-height:1.65; }
+figcaption ol { list-style:none; padding:0; margin:6px 0 0; counter-reset:n; }
+figcaption li { position:relative; padding-left:36px; counter-increment:n; }
+figcaption li::before { content:counter(n); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:#d11f16; color:#fff; font:700 14px/24px Arial,sans-serif; text-align:center; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.m-note { margin:0 0 16px; color:var(--muted); font-size:15px; }
+@media (min-width:640px) { figure.tall { display:grid; grid-template-columns:260px 1fr; gap:24px; align-items:center; } figure.tall figcaption { margin:0; } }
+@media print { figure { break-inside:avoid; } figure.tall { display:grid; grid-template-columns:190px 1fr; gap:18px; } figure img { max-height:150mm; width:auto; max-width:100%; } }
